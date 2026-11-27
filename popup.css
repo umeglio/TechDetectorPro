@@ -114,3 +114,12 @@ main { max-height: 470px; overflow-y: auto; scrollbar-width: thin; scrollbar-col
 /* scrittura da destra a sinistra (arabo): i valori tecnici restano da sinistra a destra */
 [dir="rtl"] .kv .v, [dir="rtl"] .hdr, [dir="rtl"] .badge.ver, [dir="rtl"] .host, [dir="rtl"] .vuln .cves { direction: ltr; unicode-bidi: isolate; }
 [dir="rtl"] .kv .v { text-align: right; }
+.geo-box { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; }
+.geo-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.geo-auto { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.geo-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.geo-flag { font-size: 20px; line-height: 1; }
+.geo-where { font: 700 15px/1.2 var(--brand); }
+.geo-kv { border: 0; padding: 0; background: none; }
+.geo-kv a { color: var(--accent-2); }
+.conf.info { background: var(--soft); color: var(--fg); }

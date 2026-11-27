@@ -2,6 +2,12 @@
 
 Autore: Umberto Meglio · realizzato con il supporto di Claude di Anthropic
 
+## 2.4.0
+- **Posizione e hosting del server** (scheda Server): paese, città, regione, coordinate con mappa, fuso orario, ASN e organizzazione dell'IP; provider riconosciuto (Aruba, Register.it, Seeweb, AWS, Microsoft Azure, Google Cloud, OVHcloud, Hetzner, DigitalOcean, Oracle, IBM, Alibaba, IONOS, Cloudflare, Akamai, Fastly…) e tipo (cloud pubblico, hosting, CDN, operatore).
+- **Region cloud** per AWS e Google Cloud dagli elenchi IP ufficiali, scaricati al massimo una volta a settimana e confrontati in locale; avviso quando l'IP è di una CDN.
+- Privacy: la geolocalizzazione parte solo su richiesta (pulsante «📍 Localizza server», con opzione «fallo sempre») e invia a ipwho.is soltanto l'IP del server. Il provider compare anche tra le tecnologie.
+- Testi tradotti nelle 12 lingue; screenshot `geo-hosting.png` in italiano e inglese; sito e README aggiornati.
+
 ## 2.3.2
 - Testi del popup e paragrafi del sito in **miraFONT Text**, il nuovo taglio da lettura di miraFONT (stessa matrice, proporzioni da testo). miraFONT Spline resta per titoli, schede ed etichette; versioni e CVE in monospaziato.
 - Screenshot rigenerati.

@@ -3,7 +3,7 @@
 <h1 align="center">Tech Detector Pro</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.3.2-green.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.4.0-green.svg" alt="Version">
   <img src="https://img.shields.io/badge/manifest-v3-orange.svg" alt="Manifest V3">
   <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-brightgreen.svg" alt="Chrome / Edge 116+">
   <img src="https://img.shields.io/badge/lingue%20%2F%20languages-12-3df5b0.svg" alt="12 languages">
@@ -21,7 +21,7 @@
 
 **Tech Detector Pro** è un'estensione per Chrome ed Edge che, con un clic, dice **con che cosa è costruito un sito, quale software gira sul server e con quale versione, quanto è configurato bene e quali componenti vanno aggiornati** perché fuori supporto o esposti a CVE note.
 
-Tutto avviene nel browser: nessun dato viene inviato a servizi esterni. Il progetto non ha dipendenze: JavaScript puro per l'estensione, shell POSIX/bash per gli strumenti.
+L'analisi avviene nel browser. L'unica eccezione è la geolocalizzazione del server, che parte solo su tua richiesta e invia a un servizio esterno soltanto l'IP del server. Il progetto non ha dipendenze: JavaScript puro per l'estensione, shell POSIX/bash per gli strumenti.
 
 <p align="center">
   <img src="screenshots/it/tech-tab.png" alt="Tecnologie" width="200">
@@ -44,6 +44,19 @@ Il report si esporta in **JSON** oppure si copia come testo negli appunti.
 ### Lingue
 L'interfaccia è disponibile in **12 lingue**, le più parlate al mondo: English · 中文 · हिन्दी · Español · Français · العربية · বাংলা · Português · Русский · 日本語 · Deutsch · Italiano.
 La lingua segue quella del browser e si cambia dal menu in alto nel popup; l'arabo si legge da destra a sinistra. Anche nome e descrizione dell'estensione sono tradotti.
+
+### Posizione e hosting del server
+
+Nella scheda **Server**, il riquadro **🌍 Posizione e hosting** dice dove si trova il server e chi lo ospita:
+- **paese, città, regione, coordinate** (con link alla mappa OpenStreetMap) e fuso orario;
+- **ASN e organizzazione** proprietaria dell'IP;
+- **provider** riconosciuto: Aruba, Register.it, Seeweb, Amazon Web Services, Microsoft Azure, Google Cloud, OVHcloud, Hetzner, DigitalOcean, Oracle, IBM, Alibaba, IONOS, Cloudflare, Akamai, Fastly e altri;
+- **tipo**: cloud pubblico, hosting, CDN o operatore di rete;
+- **region cloud** per AWS e Google Cloud (es. `eu-south-1` = Milano), confrontando l'IP con gli elenchi ufficiali dei due provider.
+
+Per rispetto della privacy parte **solo quando premi «📍 Localizza server»** (o se scegli «fallo sempre»): l'unico dato inviato è l'IP del server, a [ipwho.is](https://ipwho.is). Gli elenchi IP di AWS e Google Cloud si scaricano al massimo una volta a settimana e il confronto avviene in locale. Se il sito è dietro una CDN (Cloudflare, CloudFront, Akamai…) la posizione è quella del nodo più vicino a te, non del server d'origine: l'estensione lo segnala.
+
+<p align="center"><img src="screenshots/it/geo-hosting.png" alt="Posizione e hosting" width="330"></p>
 
 ### Versione di PHP
 
@@ -101,7 +114,7 @@ sudo ./tools/php-vuln-check.sh --csv > inventario.csv
 | `activeTab`, `scripting` | analizzare la pagina della scheda attiva |
 | `webRequest` | leggere (solo osservazione) gli header della risposta principale |
 | `storage` | conservare gli header per scheda durante la sessione; vengono cancellati alla chiusura della scheda |
-| `http://*/*`, `https://*/*` | leggere header e IP di qualsiasi sito analizzato |
+| `http://*/*`, `https://*/*` | leggere header e IP di qualsiasi sito analizzato; consultare ipwho.is e gli elenchi IP di AWS e Google Cloud quando chiedi la geolocalizzazione |
 
 ### Limiti
 
@@ -119,6 +132,7 @@ sudo ./tools/php-vuln-check.sh --csv > inventario.csv
 ├── pageinfo.js          versioni delle librerie, prestazioni, cookie, SRI
 ├── analyzer.js          analisi header, voto di sicurezza, regole CVE/EOL
 ├── phpprobe.js          individuazione della versione PHP
+├── geoip.js             posizione, provider e region cloud del server
 ├── popup.html/.css/.js  interfaccia (palette miraNTIS)
 ├── i18n.js              gestione delle lingue
 ├── locales/             testi dell'interfaccia, un file per lingua
@@ -140,7 +154,7 @@ Le pull request sono benvenute, in particolare per nuove regole in `VULN_RULES`:
 
 **Tech Detector Pro** is a Chrome and Edge extension that tells you, in one click, **what a website is built with, which server software and version it runs, how well it is configured, and which components need updating** because they are end-of-life or affected by known CVEs.
 
-Everything runs in the browser and no data is sent anywhere. The project has no dependencies: plain JavaScript for the extension, POSIX shell/bash for the tools.
+Analysis runs in the browser. The only exception is server geolocation, which runs only when you ask and sends nothing but the server IP to an external service. The project has no dependencies: plain JavaScript for the extension, POSIX shell/bash for the tools.
 
 <p align="center">
   <img src="screenshots/en/tech-tab.png" alt="Technologies" width="200">
@@ -165,6 +179,14 @@ The interface is available in **12 languages**, the most widely spoken in the wo
 It follows the browser language and can be changed from the menu at the top of the popup; Arabic is displayed right-to-left. The extension name and description are translated too.
 
 <p align="center"><img src="screenshots/en/php-detection.png" alt="PHP version" width="330"> <img src="screenshots/en/non-php-backend.png" alt="Non-PHP backend" width="330"></p>
+
+### Server location and hosting
+
+The **🌍 Location and hosting** box in the **Server** tab shows where the server is and who hosts it: country, city, region, coordinates (OpenStreetMap link) and time zone; the **ASN and organisation** owning the IP; the recognised **provider** (Aruba, Register.it, AWS, Microsoft Azure, Google Cloud, OVHcloud, Hetzner, DigitalOcean, Cloudflare, Akamai and more); the **type** (public cloud, hosting, CDN, network operator); and the **cloud region** for AWS and Google Cloud (e.g. `eu-south-1` = Milan), matched against their official IP lists.
+
+For privacy it runs **only when you click "📍 Locate server"** (or choose "always do this"): the only data sent is the server IP, to [ipwho.is](https://ipwho.is). AWS and Google Cloud IP lists are downloaded at most once a week and matched locally. Behind a CDN the location is the edge node closest to you, not the origin server, and the extension says so.
+
+<p align="center"><img src="screenshots/en/geo-hosting.png" alt="Location and hosting" width="330"></p>
 
 ### PHP version
 
@@ -204,7 +226,7 @@ Sites clearly running another backend (Next.js → Node.js, ASP.NET, Java, Djang
 
 ### Permissions
 
-`activeTab` and `scripting` to inspect the active page; `webRequest` to observe (read-only) the main response headers; `storage` for per-tab session data, cleared when the tab closes; `http://*/*` and `https://*/*` to read headers and IP of any analysed site.
+`activeTab` and `scripting` to inspect the active page; `webRequest` to observe (read-only) the main response headers; `storage` for per-tab session data, cleared when the tab closes; `http://*/*` and `https://*/*` to read headers and IP of any analysed site, and to query ipwho.is and the AWS / Google Cloud IP lists when you ask for geolocation.
 
 ### Limitations
 

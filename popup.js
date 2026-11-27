@@ -96,9 +96,27 @@ async function init() {
   applyPhp();
   $('#loading').style.display = 'none';
   renderAll();
+  if (await geoAutoEnabled()) runGeo();
 }
 
 let CTX = null;
+
+/** Geolocalizzazione dell'IP del server (solo su richiesta o se l'utente l'ha resa automatica). */
+async function runGeo(btn) {
+  const ip = CTX.capture && CTX.capture.ip;
+  if (btn) { btn.disabled = true; btn.textContent = t('geo.locating'); }
+  REPORT.geo = ip ? await locateServer(ip) : { error: 'noip' };
+  const g = REPORT.geo;
+  if (g && g.provider) {
+    const name = g.provider;
+    if (!REPORT.technologies.find((x) => x.name === name)) {
+      REPORT.technologies.push({ name, version: null, type: g.asn ? t('type.asn', g.asn) : 'IP', category: g.kind === 'cdn' ? 'CDN' : 'PaaS', fromHeaders: true });
+    }
+  }
+  const tab = document.querySelector('.tab.active');
+  renderAll();
+  if (tab) switchTab(tab.dataset.tab);
+}
 
 /** Inserisce la versione PHP trovata tra le tecnologie e ricalcola le vulnerabilità. */
 function applyPhp() {
@@ -242,6 +260,8 @@ function renderTech(techs, vulns) {
 function renderServer(rows, capture) {
   const root = $('#tab-server');
   if (!rows.length) { root.appendChild(el('div', 'empty', t('ui.noServer'))); return; }
+  renderGeoBox(root);
+  root.appendChild(el('div', 'category', '🖥️ ' + t('ui.tabServer')));
   const kv = el('div', 'kv');
   rows.forEach((r) => {
     kv.appendChild(el('div', 'k', r.label));
@@ -253,6 +273,53 @@ function renderServer(rows, capture) {
   renderPhpBox(root);
   if (capture && capture.source !== 'nav') root.appendChild(el('div', 'note', t('ui.headersProbe')));
   if (!capture) root.appendChild(el('div', 'note', t('ui.headersNone')));
+}
+
+function renderGeoBox(root) {
+  root.appendChild(el('div', 'category', t('geo.title')));
+  const box = el('div', 'geo-box');
+  const g = REPORT.geo;
+  if (!g) {
+    const b = el('button', 'btn', t('geo.locate'));
+    b.addEventListener('click', async () => { if (chk.checked) await setGeoAuto(true); runGeo(b); });
+    const lab = el('label', 'geo-auto');
+    const chk = document.createElement('input'); chk.type = 'checkbox';
+    lab.append(chk, document.createTextNode(' ' + t('geo.always')));
+    const row = el('div', 'geo-actions'); row.append(b, lab);
+    box.append(row, el('div', 'note', t('geo.privacy')));
+    root.appendChild(box);
+    return;
+  }
+  if (g.error || g.private) {
+    box.appendChild(el('div', 'note', g.private ? t('geo.private') : g.error === 'noip' ? t('geo.noip') : t('geo.error')));
+    root.appendChild(box);
+    return;
+  }
+  const head = el('div', 'geo-head');
+  head.append(el('span', 'geo-flag', g.flag || '🌐'), el('span', 'geo-where', [g.city, g.country].filter(Boolean).join(', ')));
+  if (g.provider) head.append(el('span', 'conf ' + (g.kind === 'cloud' ? 'ok' : g.kind === 'cdn' ? 'warn' : 'info'), g.provider));
+  box.appendChild(head);
+  const kv = el('div', 'kv geo-kv');
+  const row = (k, v) => { if (v) { kv.appendChild(el('div', 'k', k)); const d = el('div', 'v'); if (v instanceof Node) d.appendChild(v); else d.textContent = v; kv.appendChild(d); } };
+  row(t('srv.ip'), g.ip);
+  row(t('geo.country'), g.country && `${g.flag || ''} ${g.country} (${g.countryCode})`.trim());
+  row(t('geo.place'), [g.city, g.region].filter(Boolean).join(' · '));
+  if (g.lat !== undefined && g.lon !== undefined) {
+    const a = el('a', null, `${(+g.lat).toFixed(4)}, ${(+g.lon).toFixed(4)} · ${t('geo.map')} ↗`);
+    a.href = `https://www.openstreetmap.org/?mlat=${g.lat}&mlon=${g.lon}#map=10/${g.lat}/${g.lon}`;
+    a.target = '_blank'; a.rel = 'noopener noreferrer';
+    row(t('geo.coords'), a);
+  }
+  row(t('geo.timezone'), g.timezone);
+  row(t('geo.provider'), g.provider);
+  row(t('geo.kind'), t('kind.' + (g.kind || 'other')));
+  row(t('geo.cloudRegion'), g.cloudRegion && `${g.cloudRegion}${g.cloudRegionName ? ' (' + g.cloudRegionName + ')' : ''}${g.cloudService && g.cloudService !== 'AMAZON' ? ' · ' + g.cloudService : ''}`);
+  row(t('geo.asn'), g.asn && 'AS' + g.asn);
+  row(t('geo.org'), [g.org, g.isp && g.isp !== g.org ? g.isp : ''].filter(Boolean).join(' · '));
+  box.appendChild(kv);
+  if (g.kind === 'cdn') box.appendChild(el('div', 'note', t('geo.cdnNote')));
+  box.appendChild(el('div', 'note', t('geo.source')));
+  root.appendChild(box);
 }
 
 function renderPhpBox(root) {

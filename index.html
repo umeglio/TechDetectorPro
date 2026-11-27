@@ -82,6 +82,7 @@
     section h2::before { content: '// '; color: var(--accent); font-family: var(--mono); font-weight: 400; }
     section p.sub { color: var(--muted); margin: 0 0 32px; max-width: 720px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+    .grid5 { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; transition: border-color .15s, box-shadow .15s; }
     .card:hover { border-color: var(--accent); box-shadow: var(--glow); }
     .card .ico { font-size: 24px; }
@@ -152,13 +153,13 @@
       <div>
         <h1 class="it">Scopri con cosa è fatto un sito <span>e cosa va aggiornato</span>.</h1>
         <h1 class="en">See what a website is built with <span>and what needs updating</span>.</h1>
-        <p class="lead it">Estensione per Chrome ed Edge che, in un clic, mostra tecnologie, versioni del server (Apache, nginx, PHP, OpenSSL), configurazione di sicurezza e componenti esposti a CVE note. Tutto nel browser: nessun dato inviato a terzi.</p>
-        <p class="lead en">A Chrome and Edge extension that shows, in one click, technologies, server versions (Apache, nginx, PHP, OpenSSL), security configuration and components affected by known CVEs. Everything runs in the browser: no data leaves your machine.</p>
+        <p class="lead it">Estensione per Chrome ed Edge che, in un clic, mostra tecnologie, versioni del server (Apache, nginx, PHP, OpenSSL), configurazione di sicurezza e componenti esposti a CVE note. Analisi nel browser; la geolocalizzazione del server parte solo su richiesta.</p>
+        <p class="lead en">A Chrome and Edge extension that shows, in one click, technologies, server versions (Apache, nginx, PHP, OpenSSL), security configuration and components affected by known CVEs. Analysis runs in the browser; server geolocation only on request.</p>
         <div class="cta">
           <a class="btn primary" href="https://github.com/umeglio/TechDetectorPro/archive/refs/heads/main.zip"><span class="it">Scarica (ZIP)</span><span class="en">Download (ZIP)</span></a>
           <a class="btn ghost" href="#installazione"><span class="it">Come si installa</span><span class="en">How to install</span></a>
         </div>
-        <div class="badges"><span>v2.3.2</span><span class="it">12 lingue</span><span class="en">12 languages</span><span>Manifest V3</span><span>Chrome / Edge 116+</span><span class="it">zero dipendenze</span><span class="en">zero dependencies</span><span>MIT</span></div>
+        <div class="badges"><span>v2.4.0</span><span class="it">12 lingue</span><span class="en">12 languages</span><span>Manifest V3</span><span>Chrome / Edge 116+</span><span class="it">zero dipendenze</span><span class="en">zero dependencies</span><span>MIT</span></div>
       </div>
       <div class="shot"><img id="hero-shot" src="screenshots/it/security-tab.png" alt="Scheda Sicurezza: componenti da aggiornare con CVE" width="484" height="640"></div>
     </div>
@@ -168,7 +169,7 @@
         <h2 class="it">Cosa ti dice</h2><h2 class="en">What it tells you</h2>
         <p class="sub it">Quattro schede, dalle tecnologie visibili a quelle che il server rivela solo negli header HTTP.</p>
         <p class="sub en">Four tabs, from visible technologies to what the server only reveals in HTTP headers.</p>
-        <div class="grid">
+        <div class="grid grid5">
           <div class="card"><div class="ico">🧩</div>
             <h3 class="it">Tecnologie con versione</h3><h3 class="en">Technologies with versions</h3>
             <p class="it">CMS, framework e librerie JavaScript con la versione reale letta dalla pagina: jQuery, React, Vue, Angular, Next.js, Bootstrap, WordPress e molte altre.</p>
@@ -185,6 +186,10 @@
             <h3 class="it">Componenti da aggiornare</h3><h3 class="en">Components to update</h3>
             <p class="it">Versioni fuori supporto o con CVE note, con gravità e link a NIST NVD. Include le regole PHP2Shell dell'avviso ACN/CSIRT Italia.</p>
             <p class="en">End-of-life versions or known CVEs, with severity and NIST NVD links. Includes the PHP2Shell rules from the ACN / CSIRT Italia advisory.</p></div>
+          <div class="card"><div class="ico">🌍</div>
+            <h3 class="it">Posizione e hosting</h3><h3 class="en">Location and hosting</h3>
+            <p class="it">Dove si trova il server e chi lo ospita: paese e città, Aruba, AWS, Azure, Google Cloud, OVH, Hetzner o CDN, con ASN e region cloud (es. AWS Milano).</p>
+            <p class="en">Where the server is and who hosts it: country and city, Aruba, AWS, Azure, Google Cloud, OVH, Hetzner or a CDN, with ASN and cloud region (e.g. AWS Milan).</p></div>
         </div>
       </div>
     </section>
@@ -196,7 +201,8 @@
           <button role="tab" aria-selected="true" data-i="0"><span class="it">Tecnologie</span><span class="en">Technologies</span></button>
           <button role="tab" aria-selected="false" data-i="1">Server</button>
           <button role="tab" aria-selected="false" data-i="2"><span class="it">Sicurezza</span><span class="en">Security</span></button>
-          <button role="tab" aria-selected="false" data-i="3">Header</button>
+          <button role="tab" aria-selected="false" data-i="3"><span class="it">Posizione</span><span class="en">Location</span></button>
+          <button role="tab" aria-selected="false" data-i="4">Header</button>
         </div>
         <div class="gallery">
           <img id="gimg" src="screenshots/it/tech-tab.png" alt="" width="484" height="640">
@@ -305,8 +311,8 @@ sudo ./tools/php-vuln-check.sh --csv &gt; inventario.csv</code></pre>
           <li>Click <b>Load unpacked</b> and pick the folder.</li>
           <li>Reload open tabs and click the toolbar icon.</li>
         </ol>
-        <p class="it">Permessi: lettura della scheda attiva e degli header HTTP, memoria di sessione per scheda. Nessun dato viene inviato a server esterni.</p>
-        <p class="en">Permissions: active tab and HTTP headers (read-only), per-tab session storage. No data is sent to external servers.</p>
+        <p class="it">Permessi: lettura della scheda attiva e degli header HTTP, memoria di sessione per scheda. L'unico dato che esce dal browser è l'IP del server, e solo quando chiedi la geolocalizzazione.</p>
+        <p class="en">Permissions: active tab and HTTP headers (read-only), per-tab session storage. The only data leaving the browser is the server IP, and only when you ask for geolocation.</p>
       </div>
     </section>
   </main>
@@ -331,6 +337,9 @@ sudo ./tools/php-vuln-check.sh --csv &gt; inventario.csv</code></pre>
         { src: 'security-tab.png',
           it: ['Sicurezza', 'Componenti vulnerabili con gravità e CVE, poi il voto A–F sugli header di sicurezza con il dettaglio di ogni controllo.'],
           en: ['Security', 'Vulnerable components with severity and CVEs, then the A–F grade on security headers with per-check details.'] },
+        { src: 'geo-hosting.png',
+          it: ['Posizione', 'Dove si trova il server e chi lo ospita: paese, città, provider (Aruba, AWS, Azure, Google Cloud…), ASN e region cloud.'],
+          en: ['Location', 'Where the server is and who hosts it: country, city, provider (Aruba, AWS, Azure, Google Cloud…), ASN and cloud region.'] },
         { src: 'headers-tab.png',
           it: ['Header', 'Tutti gli header HTTP della risposta principale, per chi vuole vedere i dati grezzi.'],
           en: ['Headers', 'All HTTP headers of the main response, for anyone who wants the raw data.'] }
