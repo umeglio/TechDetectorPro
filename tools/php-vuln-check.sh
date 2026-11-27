@@ -8,12 +8,19 @@
 #
 # Uso:   sudo ./php-vuln-check.sh            (report leggibile)
 #        sudo ./php-vuln-check.sh --csv      (una riga per binario, per inventari)
+#        sudo ./php-vuln-check.sh --geo      (aggiunge posizione e hosting di questo server)
 # Exit:  0 = nessuna installazione vulnerabile, 1 = almeno una vulnerabile/da verificare
 #
 # Lo script è in sola lettura: non modifica configurazioni né riavvia servizi.
 # =============================================================================
 set -u
-CSV=0; [ "${1:-}" = "--csv" ] && CSV=1
+CSV=0; GEO=0
+for a in "$@"; do case "$a" in --csv) CSV=1 ;; --geo) GEO=1 ;; esac; done
+# --geo: posizione e hosting di questa macchina dal suo IP pubblico (inviato solo a ipwho.is)
+if [ $GEO -eq 1 ]; then
+  . "$(dirname "$0")/geo-lookup.sh" 2>/dev/null && geo_lookup --self >/dev/null 2>&1
+  GEO_COLS="${GEO_IP:-};${GEO_COUNTRY:-};${GEO_CITY:-};${GEO_PROVIDER:-};${GEO_KIND:-};${GEO_CLOUD_REGION:-};${GEO_ASN:-}"
+fi
 CVES="CVE-2026-109618 CVE-2026-109619 CVE-2026-115560"
 # versioni corrette per ramo (ACN AL07/261021/CSIRT-ITA, php.net, GHSA-w8hw-w9fx-j79w, GHSA-6wmf-4rv5-p3rp)
 # 7.4/8.0/8.1: solo backport minimi in sorgente (branch PHP-x.y-CVE-2026-109618-109619) o patch delle distribuzioni
@@ -54,8 +61,16 @@ has_both() { [[ "$1" == *109618* && "$1" == *109619* ]]; }
 ini() { "$1" -n -r 'echo 1;' >/dev/null 2>&1; "$1" -r "echo ini_get('$2');" 2>/dev/null; }
 fpm_ini() { "$1" -i 2>/dev/null | awk -F' => ' -v k="$2" '$1==k {print $2; exit}'; }
 
-[ $CSV -eq 1 ] && echo "host;binario;sapi;versione;stato;backport;upload_progress;post_max_size;max_input_nesting_level;expose_php"
+[ $CSV -eq 1 ] && echo "host;binario;sapi;versione;stato;backport;upload_progress;post_max_size;max_input_nesting_level;expose_php$([ $GEO -eq 1 ] && echo ';ip_pubblico;paese;citta;provider;tipo;region_cloud;asn')"
 [ $CSV -eq 0 ] && echo "${B}== Verifica PHP2Shell su $HOST ($(date '+%Y-%m-%d %H:%M')) ==${N}"
+if [ $CSV -eq 0 ] && [ $GEO -eq 1 ]; then
+  if [ -z "${GEO_ERR:-}" ] && [ -n "${GEO_IP:-}" ]; then
+    rn=$(geo_region_name "$GEO_CLOUD_REGION")
+    echo "IP pubblico $GEO_IP · $GEO_FLAG ${GEO_CITY:+$GEO_CITY, }$GEO_COUNTRY · ${GEO_PROVIDER:-$GEO_ORG} [$(geo_kind_label "$GEO_KIND")]${GEO_CLOUD_REGION:+ · region $GEO_CLOUD_REGION${rn:+ ($rn)}} · AS$GEO_ASN"
+  else
+    echo "Posizione non disponibile: ${GEO_ERR:-geo-lookup.sh mancante}"
+  fi
+fi
 [ ${#BINS[@]} -eq 0 ] && { echo "Nessun binario PHP trovato sull'host."; exit 0; }
 
 declare -A SEEN
@@ -95,7 +110,7 @@ for b in "${BINS[@]}"; do
 
   [ $lvl -gt $WORST ] && WORST=$lvl
   if [ $CSV -eq 1 ]; then
-    echo "$HOST;$b;$sapi;$ver;$st;${bp:-};${up:-?};${pms:-?};${nest:-?};${exp:-?}"
+    echo "$HOST;$b;$sapi;$ver;$st;${bp:-};${up:-?};${pms:-?};${nest:-?};${exp:-?}$([ $GEO -eq 1 ] && echo ";$GEO_COLS")"
   else
     col=$G; [ $lvl -eq 1 ] && col=$Y; [ $lvl -eq 2 ] && col=$R
     echo
