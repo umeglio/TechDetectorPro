@@ -2,6 +2,13 @@
 
 Autore: Umberto Meglio · realizzato con il supporto di Claude di Anthropic
 
+## 2.4.1
+- Geolocalizzazione anche negli strumenti a riga di comando:
+  - nuovo `tools/geo-lookup.sh`: posizione e hosting di nomi o IP (paese, città, coordinate, ASN, provider, tipo, region cloud AWS/Google), `--self` per la macchina stessa, `--csv` per elenchi; solo bash, curl e awk (`jq` facoltativo);
+  - `php-exposure-scan.sh --geo`: posizione e hosting di ogni sito sotto il risultato PHP;
+  - `php-vuln-check.sh --geo`: IP pubblico, posizione e provider del server; in `--csv` sette colonne in più per l'inventario.
+- Anche qui la geolocalizzazione parte solo con `--geo` e invia a ipwho.is soltanto l'IP; elenchi AWS e Google in cache settimanale in `~/.cache/techdetector`.
+
 ## 2.4.0
 - **Posizione e hosting del server** (scheda Server): paese, città, regione, coordinate con mappa, fuso orario, ASN e organizzazione dell'IP; provider riconosciuto (Aruba, Register.it, Seeweb, AWS, Microsoft Azure, Google Cloud, OVHcloud, Hetzner, DigitalOcean, Oracle, IBM, Alibaba, IONOS, Cloudflare, Akamai, Fastly…) e tipo (cloud pubblico, hosting, CDN, operatore).
 - **Region cloud** per AWS e Google Cloud dagli elenchi IP ufficiali, scaricati al massimo una volta a settimana e confrontati in locale; avviso quando l'IP è di una CDN.

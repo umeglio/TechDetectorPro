@@ -159,7 +159,7 @@
           <a class="btn primary" href="https://github.com/umeglio/TechDetectorPro/archive/refs/heads/main.zip"><span class="it">Scarica (ZIP)</span><span class="en">Download (ZIP)</span></a>
           <a class="btn ghost" href="#installazione"><span class="it">Come si installa</span><span class="en">How to install</span></a>
         </div>
-        <div class="badges"><span>v2.4.0</span><span class="it">12 lingue</span><span class="en">12 languages</span><span>Manifest V3</span><span>Chrome / Edge 116+</span><span class="it">zero dipendenze</span><span class="en">zero dependencies</span><span>MIT</span></div>
+        <div class="badges"><span>v2.4.1</span><span class="it">12 lingue</span><span class="en">12 languages</span><span>Manifest V3</span><span>Chrome / Edge 116+</span><span class="it">zero dipendenze</span><span class="en">zero dependencies</span><span>MIT</span></div>
       </div>
       <div class="shot"><img id="hero-shot" src="screenshots/it/security-tab.png" alt="Scheda Sicurezza: componenti da aggiornare con CVE" width="484" height="640"></div>
     </div>
@@ -279,15 +279,20 @@
         <p class="sub en">A browser only sees what the server discloses. To answer an advisory you also need checks on the server: the scripts in <code>tools/</code> need nothing beyond bash and curl.</p>
         <div class="grid">
           <div class="card"><h3><code>php-exposure-scan.sh</code></h3>
-            <p class="it">Dalla tua postazione: tre richieste per sito, versione PHP esposta e confronto con le soglie di sicurezza.</p>
-            <p class="en">From your workstation: three requests per site, exposed PHP version compared with security thresholds.</p></div>
+            <p class="it">Dalla tua postazione: tre richieste per sito, versione PHP esposta e confronto con le soglie di sicurezza. Con <code>--geo</code> anche posizione e hosting di ogni sito.</p>
+            <p class="en">From your workstation: three requests per site, exposed PHP version compared with security thresholds. With <code>--geo</code>, each site's location and hosting too.</p></div>
           <div class="card"><h3><code>php-vuln-check.sh</code></h3>
-            <p class="it">Sul server, in sola lettura: tutte le installazioni PHP (FPM, Plesk, cPanel, Docker…), backport delle distribuzioni dai changelog, parametri di <code>php.ini</code>. Output testo o CSV.</p>
-            <p class="en">On the server, read-only: every PHP install (FPM, Plesk, cPanel, Docker…), distribution backports from changelogs, <code>php.ini</code> settings. Text or CSV output.</p></div>
+            <p class="it">Sul server, in sola lettura: tutte le installazioni PHP (FPM, Plesk, cPanel, Docker…), backport delle distribuzioni dai changelog, parametri di <code>php.ini</code>. Output testo o CSV; <code>--geo</code> aggiunge IP pubblico, posizione e provider della macchina.</p>
+            <p class="en">On the server, read-only: every PHP install (FPM, Plesk, cPanel, Docker…), distribution backports from changelogs, <code>php.ini</code> settings. Text or CSV output; <code>--geo</code> adds the machine's public IP, location and provider.</p></div>
+          <div class="card"><h3><code>geo-lookup.sh</code></h3>
+            <p class="it">Posizione e hosting di nomi o IP: paese, città, ASN, provider (Aruba, AWS, Azure, Google Cloud…), region cloud. <code>--self</code> per la macchina stessa, <code>--csv</code> per elenchi.</p>
+            <p class="en">Location and hosting of names or IPs: country, city, ASN, provider (Aruba, AWS, Azure, Google Cloud…), cloud region. <code>--self</code> for the machine itself, <code>--csv</code> for lists.</p></div>
         </div>
 <pre><code>./tools/php-exposure-scan.sh -f siti.txt
 sudo ./tools/php-vuln-check.sh
-sudo ./tools/php-vuln-check.sh --csv &gt; inventario.csv</code></pre>
+sudo ./tools/php-vuln-check.sh --csv --geo &gt; inventario.csv
+./tools/php-exposure-scan.sh --geo -f siti.txt
+./tools/geo-lookup.sh www.esempio.it 81.88.58.193</code></pre>
         <div class="alert">
           <h3>PHP2Shell · CVE-2026-109618, CVE-2026-109619, CVE-2026-115560</h3>
           <p class="it">Corrette in <b>8.2.35, 8.3.36, 8.4.27, 8.5.12</b>. CVE-2026-115560 non è ancora corretta da alcuna release: impostare <code>session.upload_progress.enabled = 0</code> in <code>php.ini</code> o nel pool FPM e riavviare i worker. Fonte: <a href="https://www.acn.gov.it/portale/w/php2shell-sanate-vulnerabilita-critiche-in-php">avviso ACN / CSIRT Italia</a>.</p>

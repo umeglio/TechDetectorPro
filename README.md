@@ -3,7 +3,7 @@
 <h1 align="center">Tech Detector Pro</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-2.4.0-green.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.4.1-green.svg" alt="Version">
   <img src="https://img.shields.io/badge/manifest-v3-orange.svg" alt="Manifest V3">
   <img src="https://img.shields.io/badge/Chrome%20%2F%20Edge-116%2B-brightgreen.svg" alt="Chrome / Edge 116+">
   <img src="https://img.shields.io/badge/lingue%20%2F%20languages-12-3df5b0.svg" alt="12 languages">
@@ -87,8 +87,9 @@ L'estensione vede solo ciò che il server **espone**. Per riscontrare una segnal
 
 | Script | Dove | Cosa fa |
 |---|---|---|
-| `php-exposure-scan.sh` | dalla tua postazione | 3 richieste per sito: versione PHP esposta, PHP con versione nascosta, confronto con le soglie di sicurezza |
-| `php-vuln-check.sh` | **sul server**, sola lettura | trova tutte le installazioni PHP (CLI, FPM, CGI, LiteSpeed, Remi, Plesk, cPanel, Bitnami, Docker), riconosce i **backport** delle distribuzioni dai changelog dei pacchetti, controlla i parametri `php.ini` e dei pool FPM. Exit code 1 se serve intervenire, `--csv` per l'inventario |
+| `php-exposure-scan.sh` | dalla tua postazione | 3 richieste per sito: versione PHP esposta, PHP con versione nascosta, confronto con le soglie di sicurezza. Con `--geo` aggiunge posizione e hosting di ogni sito |
+| `php-vuln-check.sh` | **sul server**, sola lettura | trova tutte le installazioni PHP (CLI, FPM, CGI, LiteSpeed, Remi, Plesk, cPanel, Bitnami, Docker), riconosce i **backport** delle distribuzioni dai changelog dei pacchetti, controlla i parametri `php.ini` e dei pool FPM. Exit code 1 se serve intervenire, `--csv` per l'inventario, `--geo` per IP pubblico, posizione e provider della macchina |
+| `geo-lookup.sh` | ovunque | posizione e hosting di nomi o IP: paese, città, ASN, provider (Aruba, AWS, Azure, Google Cloud, OVH, Hetzner…), tipo e region cloud AWS/Google. `--self` per la macchina stessa, `--csv` per elenchi. Usato anche dagli altri due script |
 | `build-icons.sh` | sviluppo | rigenera le icone PNG da `icons/icon.svg` (rsvg-convert, Inkscape o ImageMagick) |
 | `build-zip.sh` | sviluppo | crea in `dist/` lo zip da pubblicare su Chrome Web Store / Edge Add-ons |
 
@@ -96,7 +97,13 @@ L'estensione vede solo ciò che il server **espone**. Per riscontrare una segnal
 ./tools/php-exposure-scan.sh -f siti.txt
 sudo ./tools/php-vuln-check.sh
 sudo ./tools/php-vuln-check.sh --csv > inventario.csv
+./tools/php-exposure-scan.sh --geo -f siti.txt     # con posizione e hosting
+sudo ./tools/php-vuln-check.sh --csv --geo > inventario.csv
+./tools/geo-lookup.sh www.esempio.it 81.88.58.193
+./tools/geo-lookup.sh --csv -f siti.txt > hosting.csv
 ```
+
+Con `--geo` e con `geo-lookup.sh` l'unico dato inviato è l'IP da localizzare, a ipwho.is; gli elenchi IP di AWS e Google Cloud si scaricano al massimo una volta a settimana in `~/.cache/techdetector` e il confronto avviene in locale. Servono solo bash, curl e awk (`jq` è facoltativo).
 
 > **PHP2Shell (avviso ACN AL07/261021/CSIRT-ITA).** CVE-2026-109618 e CVE-2026-109619 sono corrette in **8.2.35, 8.3.36, 8.4.27 e 8.5.12**. Per 7.4, 8.0 e 8.1 esistono solo backport minimi in sorgente o patch delle distribuzioni. **CVE-2026-115560 non è corretta da nessuna release**: va mitigata con `session.upload_progress.enabled = 0` in `php.ini` o nel pool FPM (non con `ini_set()` o `.user.ini`), riavviando i worker.
 
@@ -141,7 +148,7 @@ sudo ./tools/php-vuln-check.sh --csv > inventario.csv
 ├── icons/               icon.svg (sorgente) e PNG 16/32/48/128
 ├── index.html           pagina di presentazione (GitHub Pages)
 ├── screenshots/it, en/  immagini del README e del sito, per lingua
-└── tools/               script shell (verifiche PHP, icone, pacchetto zip)
+└── tools/               script shell (verifiche PHP, geolocalizzazione, icone, pacchetto zip)
 ```
 
 ### Contribuire
@@ -210,8 +217,9 @@ Sites clearly running another backend (Next.js → Node.js, ASP.NET, Java, Djang
 
 | Script | Where | What it does |
 |---|---|---|
-| `php-exposure-scan.sh` | your workstation | 3 requests per site: exposed PHP version, hidden PHP, comparison with security thresholds |
-| `php-vuln-check.sh` | **on the server**, read-only | finds every PHP install (CLI, FPM, CGI, LiteSpeed, Remi, Plesk, cPanel, Bitnami, Docker), detects distribution **backports** in package changelogs, checks `php.ini` and FPM pool settings; exit code 1 when action is needed, `--csv` for inventories |
+| `php-exposure-scan.sh` | your workstation | 3 requests per site: exposed PHP version, hidden PHP, comparison with security thresholds. `--geo` adds each site's location and hosting |
+| `php-vuln-check.sh` | **on the server**, read-only | finds every PHP install (CLI, FPM, CGI, LiteSpeed, Remi, Plesk, cPanel, Bitnami, Docker), detects distribution **backports** in package changelogs, checks `php.ini` and FPM pool settings; exit code 1 when action is needed, `--csv` for inventories, `--geo` for the machine's public IP, location and provider |
+| `geo-lookup.sh` | anywhere | location and hosting of names or IPs: country, city, ASN, provider (Aruba, AWS, Azure, Google Cloud, OVH, Hetzner…), type and AWS/Google cloud region. `--self` for the machine itself, `--csv` for lists. Also used by the two scripts above; needs only bash, curl and awk |
 | `build-icons.sh` | development | rebuilds PNG icons from `icons/icon.svg` (rsvg-convert, Inkscape or ImageMagick) |
 | `build-zip.sh` | development | creates the store-ready zip in `dist/` |
 
